@@ -1,0 +1,18 @@
+import React from 'react';
+import { Navigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
+
+const redirectMap = { admin: '/admin/dashboard', user: '/user/stores', owner: '/owner/dashboard' };
+
+const ProtectedRoute = ({ children, allowedRoles }) => {
+  const { user, loading } = useAuth();
+
+  if (loading) return <div className="loading-center"><div className="spinner" /></div>;
+  if (!user) return <Navigate to="/login" replace />;
+  if (allowedRoles && !allowedRoles.includes(user.role)) {
+    return <Navigate to={redirectMap[user.role] || '/login'} replace />;
+  }
+  return children;
+};
+
+export default ProtectedRoute;
